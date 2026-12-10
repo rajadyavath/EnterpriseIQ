@@ -1,0 +1,54 @@
+﻿# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Large datasets and private documents
+data/raw/*
+data/processed/*
+data/documents/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/documents/.gitkeep
+
+# AI models and indexes
+models/
+checkpoints/
+indexes/
+*.gguf
+*.safetensors
+*.faiss
+*.pkl
+
+# Logs
+logs/
+*.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/

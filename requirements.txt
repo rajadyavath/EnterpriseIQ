@@ -1,0 +1,24 @@
+# Core configuration
+python-dotenv
+pydantic
+pydantic-settings
+
+# Local LLM communication
+httpx
+
+# Database and SQL validation
+sqlalchemy
+sqlglot
+
+# Data processing and analytics
+numpy
+pandas
+scikit-learn
+
+# Backend API
+fastapi
+uvicorn
+
+# Testing
+pytest
+pytest-cov
