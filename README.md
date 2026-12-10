@@ -1,4 +1,4 @@
-﻿# EnterpriseIQ
+# EnterpriseIQ
 
 ## Enterprise AI Data Intelligence Agent
 
@@ -56,7 +56,19 @@ Completed:
 - Local LLM command-line inference
 - Programmatic Ollama API inference
 
-The core application features are not yet implemented.
+- Centralized application configuration
+- Relational database schema with 11 tables
+- Database initialization and managed connections
+- Read-only database access controls
+- Automated database tests
+- Database integrity verification
+
+The database foundation is implemented.
+
+Business data ingestion, AI query processing, retrieval,
+analytics, and the user interface remain under development.
+
+See [Database Design](docs/database-design.md).
 
 ## Development Approach
 
