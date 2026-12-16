@@ -73,3 +73,7 @@ evaluation f0bb6e6. Remaining work for publication: review the proposed license
 and public artifacts, validate Linux/Docker and CI, and obtain owner approval.
 Broaden the SQL evaluation and unsupported-intent handling before any
 business use. A free end-to-end hosted deployment was not verified.
+
+### Clean checkout verification
+
+A clean Windows scratch checkout exported from commit `33795ed` passed all 206 Python tests, all seven dashboard JavaScript tests, and the 4/4 model-free policy check using the existing project venv. The checkout contained no `.env`, local venv, or generated enterprise database. This verifies the tracked source on Windows, not a fresh dependency installation, Linux, Docker, or hosted CI.

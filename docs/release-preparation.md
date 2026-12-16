@@ -125,3 +125,7 @@ Suggested release: `v0.1.0` local demo. No Git tag or remote release exists.
   natural-language requests do not always abstain cleanly, and there is no
   production authentication. Do not include the SQLite data, raw exports,
   private screenshots, models, secrets or local benchmark output in a release.
+
+### Clean checkout verification
+
+A clean Windows scratch checkout exported from commit `33795ed` passed all 206 Python tests, all seven dashboard JavaScript tests, and the 4/4 model-free policy check using the existing project venv. The checkout contained no `.env`, local venv, or generated enterprise database. This verifies the tracked source on Windows, not a fresh dependency installation, Linux, Docker, or hosted CI.
