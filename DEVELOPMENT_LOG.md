@@ -77,3 +77,17 @@ business use. A free end-to-end hosted deployment was not verified.
 ### Clean checkout verification
 
 A clean Windows scratch checkout exported from commit `33795ed` passed all 206 Python tests, all seven dashboard JavaScript tests, and the 4/4 model-free policy check using the existing project venv. The checkout contained no `.env`, local venv, or generated enterprise database. This verifies the tracked source on Windows, not a fresh dependency installation, Linux, Docker, or hosted CI.
+
+## Public release review
+
+- Added the approved MIT license, API reference, architecture diagram,
+  genuine dashboard capture and isolated synthetic GitHub Pages build.
+- Reviewed tracked source, historic paths and author metadata. Sanitized
+  the public copy to exclude the original personal email and local model-cache
+  path; the original private Git history is preserved.
+- Windows release review: 208 Python tests, 9 JavaScript tests, 87% source
+  statement coverage, clean pip check and a successful synthetic Pages build.
+  Browser rendered 15,000 orders; per-year totals were 7,245 and 7,755.
+  OSV reported zero matches for 65 pinned packages at review time; this is
+  not a general security guarantee. No live model or benchmark was rerun.
+- The public demo does not expose the FastAPI, SQLite or Ollama services.

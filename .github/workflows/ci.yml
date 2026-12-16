@@ -42,7 +42,7 @@ jobs:
       - name: Test dashboard JavaScript
         run: |
           node --check frontend/dashboard.js
-          node --test frontend/dashboard.test.js
+          node --test frontend/dashboard.test.js frontend/demo.test.js
 
   container-smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.container_smoke

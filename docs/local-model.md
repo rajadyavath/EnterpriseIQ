@@ -1,11 +1,11 @@
 # Local model setup
 
 EnterpriseIQ calls a loopback Ollama server only, without automatic pulls or
-a hosted API. On the Windows development machine, use the existing Gemma
-cache at `<existing-ollama-model-directory>`:
+a hosted API. If Ollama already uses the right cache, keep its existing
+configuration. Otherwise point `OLLAMA_MODELS` at your existing Ollama model
+directory before starting the server.
 
 ```powershell
-$env:OLLAMA_MODELS = '<existing-ollama-model-directory>'
 ollama serve
 # From a different PowerShell session in the project:
 & .\.venv\Scripts\python.exe -m src.llm.ollama --smoke

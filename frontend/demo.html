@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>EnterpriseIQ | Public Demo</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./dashboard.js"></script>
+<script defer src="./demo.js"></script>
+</head>
+<body data-public-demo>
+<main>
+<header>
+  <p class="eyebrow">ENTERPRISE AI DATA INTELLIGENCE</p>
+  <h1>EnterpriseIQ</h1>
+  <p>Explore business trends and policy evidence for NovaRetail, a synthetic retailer.</p>
+  <p class="demo-note">Public demo: computed from the synthetic snapshot. Live Gemma, free-form questions and transaction replay run locally.</p>
+</header>
+<section aria-labelledby="overview-title">
+  <h2 id="overview-title">Business overview</h2>
+  <label for="period">Order period</label>
+  <select id="period" disabled><option value="all">Full snapshot (2024–2025)</option><option value="2024">2024</option><option value="2025">2025</option></select>
+  <p class="hint">Inventory reflects the current snapshot. Only complete months with enough history are scored.</p>
+  <p id="demo-status" role="status">Loading the demo…</p>
+  <div id="kpis"></div>
+  <h3>Monthly order volume</h3>
+  <div id="anomalies"></div>
+</section>
+<section aria-labelledby="examples-title">
+  <h2 id="examples-title">Explore the evidence</h2>
+  <label for="question-example">Example</label>
+  <select id="question-example" disabled>
+    <option value="returns">What is the return window for eligible retail orders?</option>
+    <option value="finance">How are completed refunds recognized in financial reconciliation?</option>
+    <option value="shipping">What is the shipping escalation procedure for an overdue order?</option>
+    <option value="inventory">When should inventory be replenished at the reorder level?</option>
+    <option value="sql">How many orders are in each status?</option>
+  </select>
+  <p class="hint">Policy examples use the same hybrid retrieval pipeline as the local app. Results are calculated at build time. The SQL example is fixed, not model-generated.</p>
+  <div id="answer" aria-live="polite"></div>
+</section>
+<p><a href="https://github.com/rajadyavath/EnterpriseIQ">Source code and local setup</a></p>
+</main>
+</body>
+</html>

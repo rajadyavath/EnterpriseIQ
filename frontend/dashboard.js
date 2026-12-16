@@ -148,7 +148,7 @@ function renderAnswer(target, data) {
     const source = [data.route, data.status].filter((word) => typeof word === "string").join(" / ");
     items.unshift(node(doc, "p", source));
   }
-  if (typeof data.sql === "string" && data.sql) items.push(details(doc, "Generated SQL", node(doc, "pre", data.sql)));
+  if (typeof data.sql === "string" && data.sql) items.push(details(doc, data.route === "SQL example" ? "Validated SQL" : "Generated SQL", node(doc, "pre", data.sql)));
   if (Array.isArray(data.columns) && data.columns.length && Array.isArray(data.rows)) {
     const rows = node(doc, "tbody");
     for (const row of data.rows.filter(Array.isArray)) {
@@ -255,6 +255,8 @@ function mount(doc, fetcher = fetch) {
 
 if (typeof module === "object" && module.exports) {
   module.exports = { dateQuery, formatMetric, mount, questionPayload, renderAnswer, renderAnomalies, requestJson };
+} else if (document.body.hasAttribute("data-public-demo")) {
+  window.EnterpriseIQ = { renderKpis, renderAnomalies, renderAnswer, requestJson };
 } else {
   void mount(document);
 }

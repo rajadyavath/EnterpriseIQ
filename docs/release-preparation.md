@@ -1,5 +1,7 @@
 # Release preparation and deployment feasibility
 
+The public portfolio site uses the [model-free Pages build](public-demo.md). The local-only image and checklist below describe the original release candidate, not a publicly hosted API.
+
 ## Verify locally before preparing a release
 
 Use Python 3.11 and the committed dependency lock. From the repository root on

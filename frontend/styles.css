@@ -35,3 +35,5 @@ summary { cursor: pointer; font-weight: 700; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; background: #eef3f8; }
 #answer { overflow-wrap: anywhere; }
 .prose { white-space: pre-wrap; }
+
+.demo-note { color: #d6e8f6; font-size: .9rem; }

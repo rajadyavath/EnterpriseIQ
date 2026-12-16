@@ -1,10 +1,14 @@
 # EnterpriseIQ
-## Enterprise AI Data Intelligence Agent
 
-A local, original business intelligence application for asking questions about a
-synthetic retailer. The dashboard combines read-only SQLite analytics and
-cited policy evidence. A cached Gemma model running on Ollama can propose SQL;
-the model never receives a database connection.
+**Enterprise AI Data Intelligence Agent** for NovaRetail, a synthetic retailer.
+It connects business metrics to the data behind them and operational questions
+to cited policy excerpts, without sending prompts or data to a hosted model.
+
+[Interactive public demo](https://rajadyavath.github.io/EnterpriseIQ/) ·
+[Architecture and API](docs/architecture.md) · [Evaluation](docs/evaluation.md) ·
+[MIT license](LICENSE)
+
+![EnterpriseIQ demo showing calculated KPI cards and monthly order volumes](screenshots/enterpriseiq-overview.png)
 
 ### Run locally
 
@@ -49,10 +53,24 @@ export and ingestion; ingestion intentionally refuses to replace existing rows.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m pytest -q --cov=src --cov-report=term
-node --test frontend/dashboard.test.js
+node --test frontend/dashboard.test.js frontend/demo.test.js
 & .\.venv\Scripts\python.exe -m evaluation.run
 & .\.venv\Scripts\python.exe -m evaluation.run --include-llm
 ```
+
+
+### Release review
+
+- **208 Python tests**, **9 JavaScript tests**, **87% Python source statement coverage**.
+- Local Gemma 2: **10/14 strict SQL cases**. All ten supported queries matched
+  the references; four unsupported requests were blocked rather than
+  explicitly abstained. Offline policy retrieval passed **4/4**.
+  These small regression sets are not blind accuracy estimates.
+- The public site offers interactive period filters, KPIs, anomalies, and
+  build-time SQL and policy examples. Free-form questions, live Gemma, the
+  full API and transaction replay run locally. No hosted inference is claimed.
+- Optional models and dependencies retain their own licenses. No model
+  weights or generated database are distributed.
 
 ### Documentation
 
@@ -68,7 +86,7 @@ node --test frontend/dashboard.test.js
   [resume and interview guide](docs/resume-and-interview.md)
 
 Native localhost is the tested end-to-end setup. Do not expose this prototype
-to the internet: the dashboard has no production authentication, tenant
+to the internet: the local dashboard has no production authentication, tenant
 isolation or deployment hardening. The Docker image is app-only and is not a
 hosted Gemma service. No generated database, raw CSVs, model weights, or secrets
 are needed in Git.
