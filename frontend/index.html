@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnterpriseIQ Dashboard</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./dashboard.js"></script>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">LOCAL BUSINESS INTELLIGENCE</p><h1>EnterpriseIQ</h1><p>Explore synthetic enterprise data, monitor demand, and ask questions with supporting evidence.</p></header>
+<section aria-labelledby="portfolio-title">
+<h2 id="portfolio-title">Business overview</h2>
+<form id="filters">
+<label>From <input type="date" name="start_date" id="start-date"></label>
+<label>Through <input type="date" name="end_date" id="end-date"></label>
+<button type="submit">Apply dates</button>
+</form>
+<p class="hint">Dates are inclusive, based on order date. Inventory reflects the current snapshot.</p>
+<p id="metrics-status" role="status" aria-live="polite"></p>
+<div id="kpis"></div>
+<h3>Monthly order volume</h3>
+<p class="hint">Partial or insufficient-history months may not be eligible for anomaly scoring.</p>
+<div id="anomalies"></div>
+</section>
+<section aria-labelledby="ask-title">
+<h2 id="ask-title">Ask EnterpriseIQ</h2>
+<form id="ask">
+<label for="question">Question</label>
+<textarea id="question" name="question" rows="3" maxlength="500" required placeholder="Which region has the most completed orders?"></textarea>
+<label for="route">Data source</label>
+<select id="route" name="route"><option value="auto">Auto</option><option value="sql">Business data (SQL)</option><option value="rag">Policy documents</option><option value="hybrid">Both sources</option></select>
+<button type="submit">Ask</button>
+</form>
+<p class="hint">Business overview dates do not filter answers. Include the date range in your question.</p>
+<p id="ask-status" role="status" aria-live="polite"></p>
+<div id="answer"></div>
+</section>
+</main>
+</body>
+</html>

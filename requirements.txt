@@ -22,3 +22,6 @@ uvicorn
 # Testing
 pytest
 pytest-cov
+
+# Local workflow orchestration
+langgraph>=1,<2
