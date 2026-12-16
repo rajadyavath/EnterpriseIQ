@@ -1,0 +1,52 @@
+{
+    "dataset_name": "NovaRetail Synthetic Enterprise Dataset",
+    "dataset_version": "1.0.0",
+    "synthetic": true,
+    "random_seed": 42,
+    "currency": "INR",
+    "monetary_unit": "paise",
+    "start_date": "2024-01-01",
+    "end_date": "2025-12-31",
+    "customer_count": 2000,
+    "product_count": 250,
+    "supplier_count": 30,
+    "warehouse_count": 5,
+    "order_count": 15000,
+    "min_items_per_order": 1,
+    "max_items_per_order": 5,
+    "regions": [
+        "North",
+        "South",
+        "East",
+        "West",
+        "Central"
+    ],
+    "categories": [
+        "Electronics",
+        "Fashion",
+        "Home and Kitchen",
+        "Sports and Fitness",
+        "Beauty and Personal Care",
+        "Books and Stationery",
+        "Automotive",
+        "Grocery",
+        "Furniture",
+        "Accessories"
+    ],
+    "customer_segments": [
+        "Consumer",
+        "Corporate",
+        "Small Business"
+    ],
+    "sales_channels": [
+        "Online",
+        "Retail",
+        "Marketplace"
+    ],
+    "payment_methods": [
+        "UPI",
+        "Card",
+        "Net Banking",
+        "Cash"
+    ]
+}

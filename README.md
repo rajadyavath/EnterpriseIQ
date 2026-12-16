@@ -63,12 +63,12 @@ Completed:
 - Automated database tests
 - Database integrity verification
 
-The database foundation is implemented.
+The database foundation, synthetic CSV export and validation, and transactional
+snapshot ingestion are implemented. Financial reporting, AI query processing,
+retrieval, analytics, and the user interface remain under development.
 
-Business data ingestion, AI query processing, retrieval,
-analytics, and the user interface remain under development.
-
-See [Database Design](docs/database-design.md).
+See [Database Design](docs/database-design.md), [Snapshot Ingestion](docs/data-ingestion.md),
+and the [Development Log](DEVELOPMENT_LOG.md).
 
 ## Development Approach
 
