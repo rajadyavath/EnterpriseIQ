@@ -4,8 +4,7 @@
 
 NovaRetail is a fictional retail and e-commerce company.
 
-The initial dataset will be synthetic, reproducible, and
-explicitly identified as demonstration data.
+The dataset is synthetic, reproducible, and explicitly identified as demonstration data.
 
 ## Database Engine
 
@@ -42,7 +41,7 @@ SQLite is used for local development and demonstration.
 - SQLite read-only URI mode is enabled.
 - SQLite query_only mode is enabled for read-only connections.
 - Writable connections are reserved for trusted application code.
-- Additional SQL validation will be implemented separately.
+- Model-generated queries must also pass [SQL safety validation](sql-security.md).
 
 ## Reproducibility
 

@@ -53,3 +53,23 @@
 - Added operator and interview notes in docs/financial-reconciliation.md.
   No datasets, databases, model weights, or secrets were staged. No remote
   publication or spending.
+
+## 2026-12-16 | Local application and release preparation
+
+| Phase | Implemented and verified | Decision or limitation |
+| --- | --- | --- |
+| 5: Local model | Loopback Ollama client; 11 focused tests. Cached Gemma 2 2B generated READY; Ollama reported its loaded 1.9 GB runner 100% on GPU, context 4,096. | Single bounded model call at a time in app; no cloud model, automatic download or hosted tracing. First smoke took 47.284 s; warm behavior differs. |
+| 6-7: Text-to-SQL and safety | 10 Text-to-SQL tests and 29 SQL safety tests. Real SQLite aggregates returned 15,000 orders; a deadline stopped an expensive query. | Parse and qualify one SELECT; independent read-only connection and authorizer, output and time limits. Explicit scope and dates guide the model; correct syntax alone cannot establish meaning. |
+| 8: RAG | 16 tests; 4/4 small policy cases. Real CLI retrieved cited local policy text and abstained on irrelevant text. | BM25 plus offline character vectors; no extra model/runtime required. Cached MiniLM weights alone do not provide a runnable optional neural backend. |
+| 9, 11, 12: App | LangGraph, FastAPI and static dashboard. Verified health, page/assets, KPI and anomaly APIs, populated policy citations, and live SQL over native Windows loopback. | Deterministic routes, capped outputs and original source evidence. No production auth, tenant isolation or public server. |
+| 10: Business analytics | 19 focused tests; 16 computed KPI fields matched an independent CSV calculation. Detector flagged August 2025 (196 orders) plus four seasonal highs. | Robust monthly comparison is not seasonally adjusted; fixed KPI SQL remains the trusted path for known metrics. |
+| Replay | 13 focused tests; replayed 3 events then resumed for 2 more in a separate journal; source hash unchanged. | Atomic event/checkpoint with source fingerprint; simulation only, not a real-time external broker. |
+| Evaluation | Gemma 2: 7/9 baseline plus 3/5 follow-up, 10/10 answerable cases; four unsupported prompts were blocked but did not explicitly abstain. Gemma 3 1B scored 0/5 on the same follow-up. | Keep Gemma 2. Results are small regression sets, not general accuracy. Nonzero live benchmark exit preserved. See docs/evaluation.md. |
+| CI, Docker and delivery | 206 Python tests passed, 87% statement coverage, 7 JavaScript tests passed, and pip check found no broken requirements. Workflow and app-only Docker definition added; configuration checked locally. Resume guide and release checklist included. | Docker Linux daemon was unavailable; image build/run and GitHub CI were not verified. Native localhost is the verified no-cost demo. No spend, push, public release, tag or deployment. |
+
+Local commits: Phase 4 f2e393b; Ollama 0e88aa8; Text-to-SQL/security cff914f;
+RAG ea9ce30; analytics 3635efe; workflow/API/dashboard cb8c1ff; replay 399ec3d;
+evaluation f0bb6e6. Remaining work for publication: review the proposed license
+and public artifacts, validate Linux/Docker and CI, and obtain owner approval.
+Broaden the SQL evaluation and unsupported-intent handling before any
+business use. A free end-to-end hosted deployment was not verified.

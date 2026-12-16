@@ -52,3 +52,11 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# SQLite sidecars and additional local model weights
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.onnx
+*.pt
+*.pth

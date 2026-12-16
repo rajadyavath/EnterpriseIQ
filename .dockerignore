@@ -1,0 +1,34 @@
+# Send only source and explicitly needed runtime inputs to the Docker daemon.
+**
+!requirements-lock.txt
+!Dockerfile
+!src/
+!src/**
+!configs/
+!configs/dataset.json
+!docs/
+!docs/policies/
+!docs/policies/*.md
+!frontend/
+!frontend/index.html
+!frontend/styles.css
+!frontend/dashboard.js
+
+# Guard against accidental artifacts even under an allowed directory.
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.gguf
+**/*.safetensors
+**/*.onnx
+**/*.bin
+**/*.pkl
+**/*.pem
+**/*.key
