@@ -2,7 +2,7 @@
 
 **A local-first analytics and policy assistant for NovaRetail, a synthetic retailer.** Explore order, payment and inventory metrics, ask questions of the database, or look up a policy and see the passage behind the answer. The full application runs on FastAPI, SQLite and optional local Gemma inference through Ollama.
 
-[Public dashboard preview](https://rajadyavath.github.io/EnterpriseIQ/) · [Run the full app](#run-the-full-app) · [Private staging runbook](docs/native-staging-release.md) · [Evaluation](docs/evaluation.md)
+[Public dashboard preview](https://rajadyavath.github.io/EnterpriseIQ/) · [Architecture](#architecture) · [Run the full app](#run-the-full-app) · [Private staging runbook](docs/native-staging-release.md) · [Evaluation](docs/evaluation.md)
 
 | What you can open | What it actually runs |
 | --- | --- |
@@ -24,7 +24,41 @@
 
 For a **business-data** question, such as “How many completed orders were recorded in 2025?”, Gemma proposes a SQLite query from the question and known schema. The app validates the query and executes it with read-only SQLite controls and resource limits. The **database**, not the model, supplies the rows. A combined question can use both paths and report a partial result if one source is unavailable. Syntactically safe SQL can still answer the wrong question; inspect the generated query before relying on its output.
 
-## How the pieces fit
+## Architecture
+
+```mermaid
+flowchart TD
+  UI["Browser · local dashboard"] --> API["FastAPI · loopback API"]
+  API --> ACCESS["Access profile · sign-in in private staging"]
+  ACCESS -->|"GET /api/kpis or /api/anomalies"| KPIS["Fixed KPI and anomaly queries"]
+  ACCESS -->|"POST /api/ask"| ROUTER["LangGraph · auto or selected route"]
+  ROUTER -->|"SQL or both"| GEMMA["Ollama / Gemma · proposes SQL"]
+  GEMMA --> GUARD["SQLGlot validation · read-only SQLite execution and limits"]
+  GUARD -->|"Query runs"| DB[("SQLite · 11 synthetic business tables")]
+  DB -->|"Query rows"| RESULT["Results · rows, citations, or partial answer"]
+  KPIS --> DB
+  ROUTER -->|"Policy or both"| SEARCH["Local policy search"]
+  DOCS["Synthetic policy Markdown"] --> CHUNKS["Text chunks with filename and line ranges"]
+  CHUNKS --> SEARCH
+  SEARCH --> BM25["BM25 keyword ranking"]
+  SEARCH --> COS["Character n-gram cosine ranking"]
+  BM25 --> FUSION["Reciprocal rank fusion · top passages"]
+  COS --> FUSION
+  FUSION -->|"Cited passages or no evidence"| RESULT
+  RESULT -->|"JSON response"| UI
+  subgraph DATA["Offline data preparation"]
+    GEN["Deterministic generator"] --> CSV["Checksummed CSV exports"]
+    CSV --> INGEST["Typed validation and atomic ingestion"]
+  end
+  INGEST --> DB
+  subgraph DEMO["Separate public preview · no live API or model"]
+    SNAP["Prepared snapshot metrics and selected examples"] --> PAGES["GitHub Pages dashboard"]
+  end
+```
+
+The policy route returns cited excerpts without calling Gemma. The SQL route uses Gemma to propose a query, but SQLite supplies the data. The public preview serves prepared output, not requests to this backend.
+
+### Request flow at a glance
 
 ![Architecture showing the browser, FastAPI, the LangGraph routes, the SQLite and local model branch and the policy search branch](screenshots/enterpriseiq-request-flow.svg)
 
