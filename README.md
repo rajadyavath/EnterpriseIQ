@@ -92,3 +92,5 @@ hosted Gemma service. No generated database, raw CSVs, model weights, or secrets
 are needed in Git.
 
 Author: Raja Diyavath
+
+For a private synthetic single-company staging rehearsal, see the [native release runbook](docs/native-staging-release.md).

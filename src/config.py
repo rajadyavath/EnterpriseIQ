@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,9 @@ class Settings(BaseSettings):
     app_name: str = "EnterpriseIQ"
     app_version: str = "0.1.0"
     app_env: str = "development"
+    api_access_profile: Literal["local_demo", "private_staging"] = "local_demo"
+    staging_username: SecretStr | None = None
+    staging_password: SecretStr | None = None
 
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "gemma2:2b"
