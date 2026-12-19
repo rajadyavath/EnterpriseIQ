@@ -1,96 +1,89 @@
 # EnterpriseIQ
 
-**Enterprise AI Data Intelligence Agent** for NovaRetail, a synthetic retailer.
-It connects business metrics to the data behind them and operational questions
-to cited policy excerpts, without sending prompts or data to a hosted model.
+**A local-first analytics and policy assistant for NovaRetail, a synthetic retailer.** Explore order, payment and inventory metrics, ask questions of the database, or look up a policy and see the passage behind the answer. The full application runs on FastAPI, SQLite and optional local Gemma inference through Ollama.
 
-[Interactive public demo](https://rajadyavath.github.io/EnterpriseIQ/) ·
-[Architecture and API](docs/architecture.md) · [Evaluation](docs/evaluation.md) ·
-[MIT license](LICENSE)
+[Public dashboard preview](https://rajadyavath.github.io/EnterpriseIQ/) · [Run the full app](#run-the-full-app) · [Private staging runbook](docs/native-staging-release.md) · [Evaluation](docs/evaluation.md)
 
-![EnterpriseIQ demo showing calculated KPI cards and monthly order volumes](screenshots/enterpriseiq-overview.png)
+| What you can open | What it actually runs |
+| --- | --- |
+| **Public GitHub Pages preview** | Interactive period filters, charts and prepared examples from the synthetic snapshot. No live API, free-form questions or hosted model. |
+| **Full local application** | FastAPI dashboard, live SQLite metrics, anomaly reports, policy retrieval, guarded Text-to-SQL with local Ollama, and a separate synthetic transaction replay journal. |
+| **Private staging profile** | A signed-in, loopback-only setup with database readiness checks, bounded analysis concurrency and a verified backup/restore procedure. Not an internet-facing or multi-tenant deployment. |
 
-### Run locally
+## Follow one question
 
-Use Python 3.11. The commands below are for Windows PowerShell, from this
-directory. Reuse the project's existing virtual environment if present.
+> **How long does finance have to process an eligible refund?**
+
+1. **Ask in the dashboard.** Leave the data source on **Auto** and press **Ask**. The browser posts the question and route to `/api/ask`. Overview date filters do not carry into questions.
+2. **Choose the source.** FastAPI hands the request to a bounded LangGraph workflow. The policy cue “eligible” sends this example to document search. BM25 keyword ranking and character-vector similarity rank local policy passages.
+3. **Return the evidence.** The app quotes the top passage and returns its filename and line range. This example returned **five business days** from [`returns.md`, lines 1–5](docs/policies/returns.md#L1-L5). No SQL query or Gemma call produced that answer.
+
+![Visual record of a real private FastAPI request, showing the question, successful policy route and quoted refund evidence](screenshots/backend-policy-evidence.svg)
+
+*Selected fields from the running private backend, formatted for readability. This is an API response capture, not a screenshot of the dashboard or a hosted result.*
+
+For a **business-data** question, such as “How many completed orders were recorded in 2025?”, Gemma proposes a SQLite query from the question and known schema. The app validates the query and executes it with read-only SQLite controls and resource limits. The **database**, not the model, supplies the rows. A combined question can use both paths and report a partial result if one source is unavailable. Syntactically safe SQL can still answer the wrong question; inspect the generated query before relying on its output.
+
+## How the pieces fit
+
+![Architecture showing the browser, FastAPI, the LangGraph routes, the SQLite and local model branch and the policy search branch](screenshots/enterpriseiq-request-flow.svg)
+
+- **Data pipeline:** reproducible synthetic CSVs, input checks, all-or-nothing SQLite ingestion and read-only reconciliation in integer paise. The default snapshot contains **95,502 records across 11 tables**, including **15,000 orders**.
+- **Reporting:** fixed KPI queries and monthly anomaly signals run without a model. Only complete months with sufficient history are scored. In the private backend capture, `GET /api/kpis` returned **15,000 total orders** and **13,453 completed**.
+- **Replay:** writes simulated events to a resumable journal separate from the reporting database. It is not a production event stream.
+
+<details>
+<summary>See the public preview screenshot</summary>
+
+![Public GitHub Pages dashboard with period selector, KPI cards and monthly order volume](screenshots/enterpriseiq-overview.png)
+
+*Public preview, shown separately from the live API evidence above.*
+
+</details>
+
+## Run the full app
+
+Use Python 3.11. The following commands are for Windows PowerShell from the repository root. If an existing virtual environment already has the locked dependencies, reuse it without reinstalling.
 
 ```powershell
 if (-not (Test-Path '.venv\Scripts\python.exe')) { python -m venv .venv }
 & .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 ```
 
-For a **fresh database** only, generate and ingest the snapshot:
+For a **fresh database only**, generate and ingest the snapshot. Skip these two commands if a database is already loaded: ingestion intentionally refuses to overwrite existing rows.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m src.data_engineering.exporter
 & .\.venv\Scripts\python.exe -m src.data_engineering.ingestion
 ```
 
-Start the local web app:
+Start the loopback service:
 
 ```powershell
 & .\.venv\Scripts\python.exe -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the dashboard](http://127.0.0.1:8000/dashboard/) or [API docs](http://127.0.0.1:8000/docs).
-Start [local Ollama](docs/local-model.md) for Text-to-SQL. KPIs, anomalies and
-policy evidence work without it. If the database is already loaded, skip
-export and ingestion; ingestion intentionally refuses to replace existing rows.
+Open the [local dashboard](http://127.0.0.1:8000/dashboard/) or [API docs](http://127.0.0.1:8000/docs). [Configure local Ollama and Gemma](docs/local-model.md) only if you want free-form SQL questions. For authenticated staging, follow the [separate Linux staging runbook](docs/native-staging-release.md).
 
-### What the local build includes
+## What was verified
 
-- **Data:** Reproducible NovaRetail data, checksummed CSVs, typed validation,
-  all-or-nothing SQLite ingestion and a read-only financial reconciliation.
-  The default snapshot has 95,502 synthetic records in 11 tables.
-- **AI:** Ollama/Gemma, guarded Text-to-SQL, local hybrid policy retrieval and
-  a bounded LangGraph with separate SQL, policy and combined routes.
-- **Application:** FastAPI, a dependency-free dashboard, business KPIs,
-  monthly anomaly analysis and resumable simulation in a separate journal.
-- **Evaluation:** Model-free regression tests, live SQL execution comparisons
-  and retrieval checks. Safe SQL can still mean the wrong thing. Use the
-  fixed KPI endpoints or confirm generated SQL before relying on its numbers.
+| Check | Result and scope |
+| --- | --- |
+| Private staging regression | **227 Python tests and 9 dashboard tests** passed in the cloud workspace. GitHub’s [review-branch CI](https://github.com/rajadyavath/EnterpriseIQ/actions/runs/50518407301) passed Python and dashboard checks; its optional container job was skipped. |
+| Recovery and failure handling | Restored the **95,502-row** snapshot to a separate database and verified consistent KPIs in a fresh process. Checked access denial, database readiness through file removal and restoration, and rejection of excess concurrent analyses. |
+| Fresh private API walkthrough | Anonymous KPI request denied; authenticated KPI and policy requests succeeded. An unrelated policy question abstained; a SQL question reported unavailable when Ollama was intentionally off. |
+| Original model evaluation | Gemma 2 answered **10/14** strict SQL cases: all ten supported queries matched their references; four unsupported cases were blocked rather than explicitly abstained. Policy retrieval passed **4/4**. These small regression sets are not blind accuracy estimates. |
+
+The staging upgrade was verified on Linux. **The upgraded Windows runtime and staging container have not been verified.** Private staging is single-company, uses local credentials and is not meant for internet exposure. There is no public live inference endpoint. Generated databases, model weights and secrets are not distributed.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m pytest -q --cov=src --cov-report=term
 node --test frontend/dashboard.test.js frontend/demo.test.js
 & .\.venv\Scripts\python.exe -m evaluation.run
-& .\.venv\Scripts\python.exe -m evaluation.run --include-llm
 ```
 
+## Documentation
 
-### Release review
+[Architecture and API](docs/architecture.md) · [Data model](docs/database-design.md) · [Ingestion](docs/data-ingestion.md) · [Reconciliation](docs/financial-reconciliation.md) · [SQL safety](docs/sql-security.md) · [Policy retrieval](docs/rag.md) · [Replay](docs/simulation.md) · [Evaluation](docs/evaluation.md) · [Staging checkpoints](docs/production-checkpoints.md) · [Development log](DEVELOPMENT_LOG.md)
 
-- **208 Python tests**, **9 JavaScript tests**, **87% Python source statement coverage**.
-- Local Gemma 2: **10/14 strict SQL cases**. All ten supported queries matched
-  the references; four unsupported requests were blocked rather than
-  explicitly abstained. Offline policy retrieval passed **4/4**.
-  These small regression sets are not blind accuracy estimates.
-- The public site offers interactive period filters, KPIs, anomalies, and
-  build-time SQL and policy examples. Free-form questions, live Gemma, the
-  full API and transaction replay run locally. No hosted inference is claimed.
-- Optional models and dependencies retain their own licenses. No model
-  weights or generated database are distributed.
-
-### Documentation
-
-- [Application architecture and runbook](docs/application.md)
-- [Schema](docs/database-design.md), [ingestion](docs/data-ingestion.md),
-  [financial reconciliation](docs/financial-reconciliation.md)
-- [Text-to-SQL](docs/text-to-sql.md), [SQL safety](docs/sql-security.md),
-  [retrieval](docs/rag.md), [analytics](docs/analytics.md),
-  [dashboard](docs/dashboard.md), [replay](docs/simulation.md)
-- [Evaluation and limitations](docs/evaluation.md),
-  [development log](DEVELOPMENT_LOG.md),
-  [release preparation](docs/release-preparation.md),
-  [resume and interview guide](docs/resume-and-interview.md)
-
-Native localhost is the tested end-to-end setup. Do not expose this prototype
-to the internet: the local dashboard has no production authentication, tenant
-isolation or deployment hardening. The Docker image is app-only and is not a
-hosted Gemma service. No generated database, raw CSVs, model weights, or secrets
-are needed in Git.
-
-Author: Raja Diyavath
-
-For a private synthetic single-company staging rehearsal, see the [native release runbook](docs/native-staging-release.md).
+**Raja Diyavath** · [MIT license](LICENSE)
